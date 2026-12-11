@@ -124,7 +124,7 @@
                     <p class="text-slate-400 text-sm leading-relaxed mb-6"
                        th:text="${module.description}">Описание модуля</p>
                 </div>
-                <a href="/course/1" class="text-sm font-semibold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1">
+                <a th:href="@{/topic/{id}(id=${module.id})}" class="text-sm font-semibold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1">
                     Перейти к модулю <span>&rarr;</span>
                 </a>
             </div>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${topic.title} + ' · CppMaster'">Тема · CppMaster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
+
+<!-- Навигация -->
+<nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <a href="/" class="flex items-center gap-2">
+                <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded text-lg font-mono">C++</span>
+                <span class="font-bold text-xl tracking-tight">CppMaster</span>
+            </a>
+        </div>
+
+        <div class="hidden md:flex gap-8 text-sm font-medium text-slate-300">
+            <a href="/" class="hover:text-white transition">На главную</a>
+            <a href="/#courses" class="hover:text-white transition">Программа обучения</a>
+        </div>
+
+        <!-- Блок авторизации -->
+        <div class="flex items-center gap-4">
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-700">
+                    Войти
+                </a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" class="flex items-center gap-4">
+                <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}"
+                   class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+                    Админ-панель
+                </a>
+                <span class="text-sm text-slate-300">
+                    Привет, <strong class="text-white" sec:authentication="name">User</strong>!
+                </span>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+                        Выйти
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Хлебные крошки -->
+    <div class="mb-8 flex items-center gap-2 text-sm text-slate-400">
+        <a href="/" class="hover:text-white transition">Главная</a>
+        <span>&rsaquo;</span>
+        <span class="text-slate-200 font-medium" th:text="${topic.title}">Тема</span>
+    </div>
+
+    <!-- Шапка темы -->
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="max-w-3xl">
+                <span class="text-xs font-medium px-2.5 py-1 rounded bg-slate-800 text-cyan-400 border border-slate-700"
+                      th:text="${topic.level}">Уровень</span>
+                <h1 class="text-3xl md:text-4xl font-bold mt-3 tracking-tight" th:text="${topic.title}">Название темы</h1>
+                <p class="text-slate-400 text-lg leading-relaxed mt-3" th:text="${topic.description}">
+                    Описание темы
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 mt-5 text-sm text-slate-400">
+                    <span class="inline-flex items-center gap-1.5 bg-slate-800/60 border border-slate-700 rounded-lg px-3 py-1.5">
+                        <span class="text-slate-500">Уроков:</span>
+                        <strong class="text-slate-200" th:text="${lessonsCount}">0</strong>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 bg-slate-800/60 border border-slate-700 rounded-lg px-3 py-1.5">
+                        <span class="text-slate-500">Заданий:</span>
+                        <strong class="text-slate-200" th:text="${exercisesCount}">0</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 lg:flex-col">
+                <a href="#lessons"
+                   class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-xl font-semibold transition shadow-lg shadow-blue-600/20">
+                    К теории
+                </a>
+                <a href="#practice" th:if="${exercisesCount > 0}"
+                   class="inline-flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-5 py-3 rounded-xl font-semibold transition">
+                    Перейти к заданиям
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="grid lg:grid-cols-12 gap-8">
+
+        <!-- Основная колонка -->
+        <div class="lg:col-span-8 space-y-8">
+
+            <!-- Теория и примеры кода -->
+            <section id="lessons" class="space-y-6">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-bold tracking-tight">Теория и примеры</h2>
+                    <span class="flex-1 h-px bg-slate-800"></span>
+                </div>
+
+                <div th:if="${#lists.isEmpty(lessons)}"
+                     class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center text-slate-500">
+                    В этой теме пока нет уроков.
+                </div>
+
+                <article th:each="lesson, iter : ${lessons}"
+                         th:id="|lesson-${lesson.id}|"
+                         class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-lg scroll-mt-24">
+
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="text-xs font-mono font-semibold text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded px-2 py-0.5"
+                              th:text="'Урок ' + ${iter.index + 1}">Урок 1</span>
+                        <h3 class="text-xl md:text-2xl font-bold" th:text="${lesson.title}">Название урока</h3>
+                    </div>
+
+                    <!-- Теория -->
+                    <div class="mb-6">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Теория</h4>
+                        <div th:with="texts=${lesson.contents.?[contentType == 'TEXT']}">
+                            <p th:each="block : ${texts}"
+                               class="text-slate-300 leading-relaxed whitespace-pre-line mb-3 last:mb-0"
+                               th:text="${block.body}">Текст теории</p>
+                            <p th:if="${#lists.isEmpty(texts)}" class="text-slate-500 text-sm">
+                                Теория для этого урока ещё не добавлена.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Пример кода -->
+                    <div th:with="codes=${lesson.contents.?[contentType == 'CODE']}">
+                        <div th:if="${!#lists.isEmpty(codes)}">
+                            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Пример кода</h4>
+                            <div th:each="block : ${codes}" class="mb-4 last:mb-0">
+                                <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                                    <div class="flex items-center gap-2 px-4 py-2.5 bg-slate-900 border-b border-slate-800">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-500/70"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-green-500/70"></span>
+                                        <span class="ml-2 text-xs text-slate-400 font-mono">example.cpp</span>
+                                    </div>
+                                    <pre class="p-4 overflow-x-auto text-sm font-mono leading-relaxed text-slate-200"><code th:text="${block.body}">#include &lt;iostream&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800">
+                        <a href="#practice" th:if="${!#lists.isEmpty(lesson.exercises)}"
+                           class="text-sm font-semibold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1">
+                            Перейти к заданиям по уроку <span>&rarr;</span>
+                        </a>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Практика -->
+            <section id="practice" class="scroll-mt-24 space-y-6">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-bold tracking-tight">Практические задания</h2>
+                    <span class="flex-1 h-px bg-slate-800"></span>
+                </div>
+
+                <p class="text-slate-400">
+                    Условия заданий и примеры тестов по теме. Решите задачу и сравните результат с ожидаемым выводом.
+                </p>
+
+                <div th:if="${exercisesCount == 0}"
+                     class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center text-slate-500">
+                    Для этой темы пока нет заданий.
+                </div>
+
+                <div th:each="lesson, lessonIter : ${lessons}"
+                     th:if="${!#lists.isEmpty(lesson.exercises)}" class="space-y-4">
+
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider pt-2"
+                        th:text="'Урок ' + ${lessonIter.index + 1} + ' · ' + ${lesson.title}">Урок 1</h3>
+
+                    <article th:each="ex : ${lesson.exercises}"
+                             class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                            <h4 class="text-lg font-bold" th:text="${ex.title}">Название задания</h4>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded border"
+                                  th:classappend="${ex.difficulty == 'EASY' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : (ex.difficulty == 'MEDIUM' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20')}"
+                                  th:text="${ex.difficulty == 'EASY' ? 'Легко' : (ex.difficulty == 'MEDIUM' ? 'Средне' : 'Сложно')}">Легко</span>
+                        </div>
+
+                        <p class="text-slate-300 leading-relaxed" th:text="${ex.description}">Условие задания</p>
+
+                        <!-- Пример теста -->
+                        <div th:if="${!#lists.isEmpty(ex.testCases)}" class="mt-4">
+                            <div th:with="tc=${ex.testCases[0]}"
+                                 class="grid sm:grid-cols-2 gap-3">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                                    <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Входные данные</div>
+                                    <code class="text-cyan-300 font-mono text-sm"
+                                          th:text="${#strings.isEmpty(tc.inputData) ? '—' : tc.inputData}">—</code>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                                    <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Ожидаемый вывод</div>
+                                    <code class="text-emerald-300 font-mono text-sm" th:text="${tc.expectedOutput}">—</code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Стартовый код -->
+                        <details th:if="${ex.starterCode != null}" class="mt-4 group">
+                            <summary class="cursor-pointer text-sm font-semibold text-blue-400 hover:text-blue-300 select-none">
+                                Стартовый код
+                            </summary>
+                            <pre class="mt-3 p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-sm font-mono leading-relaxed text-slate-200"><code th:text="${ex.starterCode}">#include &lt;iostream&gt;</code></pre>
+                        </details>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <!-- Боковая колонка -->
+        <aside class="lg:col-span-4 space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">О теме</h2>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-400">Уровень</dt>
+                        <dd class="text-slate-200 font-medium" th:text="${topic.level}">Новичок</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-400">Уроков</dt>
+                        <dd class="text-slate-200 font-medium" th:text="${lessonsCount}">0</dd>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <dt class="text-slate-400">Заданий</dt>
+                        <dd class="text-slate-200 font-medium" th:text="${exercisesCount}">0</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Содержание</h2>
+                <ol class="space-y-2 text-sm">
+                    <li th:each="lesson, iter : ${lessons}">
+                        <a th:href="|#lesson-${lesson.id}|"
+                           class="flex gap-2 text-slate-300 hover:text-blue-400 transition">
+                            <span class="text-slate-500 font-mono" th:text="${iter.index + 1} + '.'">1.</span>
+                            <span th:text="${lesson.title}">Урок</span>
+                        </a>
+                    </li>
+                </ol>
+                <p th:if="${#lists.isEmpty(lessons)}" class="text-sm text-slate-500">
+                    Уроков пока нет.
+                </p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4">Как проходить тему</h2>
+                <ol class="space-y-3 text-sm text-slate-300 list-decimal list-inside marker:text-blue-400">
+                    <li>Прочитайте теорию урока.</li>
+                    <li>Разберите пример кода.</li>
+                    <li>Решите практическое задание.</li>
+                </ol>
+            </div>
+
+            <a href="/"
+               class="block text-center text-sm font-semibold text-blue-400 hover:text-blue-300 bg-slate-900 border border-slate-800 hover:border-blue-500/40 rounded-2xl px-4 py-3 transition">
+                &larr; Вернуться к программе курса
+            </a>
+        </aside>
+    </div>
+</main>
+
+<!-- Подвал -->
+<footer class="border-t border-slate-800 mt-12 py-8 text-center text-sm text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+        <p>&copy; 2026 CppMaster. Сделано на Java 21 &amp; Spring Boot.</p>
+    </div>
+</footer>
+
+</body>
+</html>
