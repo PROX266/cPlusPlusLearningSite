@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Лекции по C++ · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header th:replace="~{fragments/header :: header('lectures')}"></header>
+<main id="main" class="container catalog">
+    <div class="page-intro">
+        <h1>Лекции по C++</h1>
+        <p>Изучайте теорию по порядку, разбирайте примеры и проверяйте себя после каждой лекции.</p>
+    </div>
+
+    <p class="empty" th:if="${courses.isEmpty()}">Лекции появятся после добавления материалов курса.</p>
+    <section class="course" th:each="course : ${courses}" th:aria-labelledby="|course-${course.key.id}|">
+        <h2 th:id="|course-${course.key.id}|" th:text="${course.key.title}">Курс C++</h2>
+        <div class="topic-grid">
+            <section class="panel topic" th:each="topic : ${course.value}" th:id="|topic-${topic.id}|"
+                     th:classappend="${topic.lessons.isEmpty() ? 'topic-clickable' : null}"
+                     th:aria-labelledby="|topic-title-${topic.id}|">
+                <div class="topic-header">
+                    <div class="topic-heading">
+                        <h3 th:id="|topic-title-${topic.id}|" th:text="${topic.title}">Тема</h3>
+                        <span class="level" th:text="${topic.level}">Уровень</span>
+                    </div>
+                    <p th:text="${topic.description}">Описание темы</p>
+                </div>
+                <ol class="lesson-list" th:unless="${topic.lessons.isEmpty()}">
+                    <li th:each="lesson : ${topic.lessons}">
+                        <a th:href="@{/lectures/{id}(id=${lesson.id})}">
+                            <span th:text="${lesson.title}">Лекция</span>
+                            <span th:if="${completedIds.contains(lesson.id)}" class="done-icon" aria-label="Пройдено">✓</span>
+                            <span th:unless="${completedIds.contains(lesson.id)}" class="arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                </ol>
+                <p class="topic-status" th:if="${topic.lessons.isEmpty()}">
+                    <a class="topic-link" th:href="@{/program/{id}(id=${topic.id})}"
+                       th:aria-label="|${topic.title}: лекции готовятся|">
+                        Лекции готовятся <span aria-hidden="true">→</span>
+                    </a>
+                </p>
+            </section>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -25,7 +25,7 @@ public class Lesson {
     private Integer orderIndex;
 
     @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @OrderBy("orderIndex ASC")
+    @OrderBy("orderIndex ASC, id ASC")
     @Builder.Default
     private List<LessonContent> contents = new ArrayList<>();
 

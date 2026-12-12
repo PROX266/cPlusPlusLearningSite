@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="account-page">
+<main class="account-shell">
+    <a class="cpp-brand" th:href="@{/}" aria-label="CppMaster, главная">
+        <span class="cpp-brand-mark" aria-hidden="true">C++</span> CppMaster
+    </a>
+    <section class="panel account-panel" aria-labelledby="account-title">
+        <h1 id="account-title">Вход</h1>
+        <p class="feedback correct" role="status" th:if="${param.registered != null}">Аккаунт создан. Теперь можно войти.</p>
+        <p class="feedback retry" role="alert" th:if="${param.error != null}">Проверьте имя пользователя и пароль.</p>
+        <form class="account-form" method="post" th:action="@{/login}">
+            <div class="form-field">
+                <label for="username">Имя пользователя</label>
+                <input id="username" name="username" autocomplete="username" maxlength="50" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="button">Войти</button>
+        </form>
+        <p class="account-switch">Первый раз здесь? <a th:href="@{/register}">Создать аккаунт</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Профиль · CppMaster</title><link rel="stylesheet" th:href="@{/css/lectures.css}"><link rel="stylesheet" th:href="@{/css/site.css}"></head><body>
+<header th:replace="~{fragments/header :: header('profile')}"></header>
+<main class="container detail"><h1>Мой профиль</h1><div th:if="${saved}" class="notice notice-success" role="status" th:text="${saved}"></div>
+
+<div th:if="${formError}" class="notice notice-error" role="alert" th:text="${formError}"></div>
+<section class="panel profile-panel"><h2>Личные данные</h2>
+<p class="muted">Логин и электронную почту можно изменить без смены пароля.</p>
+<form method="post" th:action="@{/profile}" th:object="${form}" class="profile-form">
+<div th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}" class="notice notice-error" role="alert"></div>
+<div class="form-field"><label for="username">Логин</label><input id="username" th:field="*{username}" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" autocomplete="username"><small class="field-error" th:errors="*{username}"></small></div>
+<div class="form-field"><label for="email">Электронная почта</label><input id="email" type="email" th:field="*{email}" required maxlength="100" autocomplete="email"><small class="field-error" th:errors="*{email}"></small></div>
+<button class="button" type="submit">Сохранить данные</button>
+</form></section>
+<section class="panel profile-panel"><h2>Безопасность</h2>
+<details class="password-details" th:attr="open=${passwordErrors} ? 'open' : null"><summary>Изменить пароль</summary>
+<form method="post" th:action="@{/profile/password}" th:object="${passwordForm}" class="profile-form">
+<div class="form-field"><label for="old-password">Текущий пароль</label><input id="old-password" type="password" th:field="*{currentPassword}" required autocomplete="current-password"><small class="field-error" th:errors="*{currentPassword}"></small></div>
+<div class="form-field"><label for="new-password">Новый пароль</label><input id="new-password" type="password" th:field="*{newPassword}" minlength="8" maxlength="72" required autocomplete="new-password"><small class="field-error" th:errors="*{newPassword}"></small></div>
+<div class="form-field"><label for="confirm-password">Повтор нового пароля</label><input id="confirm-password" type="password" th:field="*{confirmation}" required autocomplete="new-password"><small class="field-error" th:errors="*{confirmation}"></small></div>
+<button class="button" type="submit">Обновить пароль</button>
+</form></details></section>
+<section class="panel" style="padding:24px;margin:20px 0"><h2>Прогресс по задачам</h2><p><strong th:text="${solved}">0</strong> из <span th:text="${total}">0</span> задач решено · <span th:text="${percent}">0</span>%</p><progress th:value="${solved}" th:max="${total == 0 ? 1 : total}" style="width:100%"></progress>
+<h3>Последние попытки</h3><p th:if="${attempts.isEmpty()}">Вы пока не отправляли решения.</p><ul><li th:each="a : ${attempts}"><a th:href="@{/exercises/{id}(id=${a.exercise.id})}" th:text="${a.exercise.title}">Задача</a> — <span th:text="${a.status}">SUCCESS</span> · <time th:text="${#temporals.format(a.submittedAt, 'dd.MM.yyyy HH:mm')}"></time></li></ul></section></main></body></html>

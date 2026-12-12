@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Программа обучения · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header th:replace="~{fragments/header :: header('program')}"></header>
+<main id="main" class="container catalog">
+    <div class="page-intro">
+        <h1>Программа обучения</h1>
+        <p>Выберите тему, чтобы открыть список уроков.</p>
+    </div>
+    <section class="course" aria-labelledby="topics">
+        <h2 id="topics">Темы курса C++</h2>
+        <p class="empty" th:if="${modules.isEmpty()}">Темы скоро появятся.</p>
+        <div class="curriculum-section" th:replace="~{fragments/program-cards :: cards}"></div>
+    </section>
+</main>
+</body>
+</html>

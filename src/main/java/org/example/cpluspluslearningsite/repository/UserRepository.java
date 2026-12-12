@@ -10,6 +10,8 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
+    boolean existsByUsername(String username);
+    boolean existsByEmailIgnoreCase(String email);
 
     // Ищет по точному ID (если ввели число) ИЛИ по части имени без учета регистра (ILIKE/LOWER)
     @Query("SELECT u FROM User u WHERE " +

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="cpp-header" th:fragment="header(active)">
+    <div class="cpp-header-inner">
+        <a class="cpp-brand" th:href="@{/}" aria-label="CppMaster, главная">
+            <span class="cpp-brand-mark" aria-hidden="true">C++</span>
+            <span>CppMaster</span>
+        </a>
+        <nav class="cpp-nav" aria-label="Основная навигация">
+            <a th:href="@{/program}" th:aria-current="${active == 'program' ? 'page' : null}">Программа обучения</a>
+            <a th:href="@{/lectures}" th:aria-current="${active == 'lectures' ? 'page' : null}">Лекции</a>
+            <a th:href="@{/exercises}" th:aria-current="${active == 'exercises' ? 'page' : null}">Задачи</a>
+        </nav>
+        <div class="cpp-account" sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Войти</a>
+        </div>
+        <div class="cpp-account" sec:authorize="isAuthenticated()">
+            <a class="cpp-admin" sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}"
+               th:aria-current="${active == 'admin' ? 'page' : null}">Админ-панель</a>
+            <a th:href="@{/profile}" th:aria-current="${active == 'profile' ? 'page' : null}">Мой профиль</a>
+            <span class="cpp-username" sec:authentication="name">Пользователь</span>
+            <form method="post" th:action="@{/logout}">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>

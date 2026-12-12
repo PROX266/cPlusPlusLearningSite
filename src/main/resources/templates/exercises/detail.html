@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${exercise.title} · CppMaster|">Задача · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header th:replace="~{fragments/header :: header('exercises')}"></header>
+<main id="main" class="container detail">
+    <a class="back-link" th:href="@{/exercises}">← Все задачи</a>
+    <div class="solve-grid">
+        <section class="solve-description" aria-labelledby="task-title">
+            <h1 id="task-title" th:text="${exercise.title}">Задача</h1>
+            <p class="task-description" th:text="${exercise.description}">Условие задачи</p>
+            <p th:if="${exercise.lesson != null}">
+                <a th:href="@{/lectures/{id}(id=${exercise.lesson.id})}">Открыть лекцию по теме</a>
+            </p>
+            <div class="task-samples" th:unless="${samples.isEmpty()}">
+                <h2>Примеры</h2>
+                <div class="panel sample" th:each="sample : ${samples}">
+                    <div><h3>Ввод</h3><pre tabindex="0" th:text="${sample.input.isEmpty() ? 'Без ввода' : sample.input}">2 3</pre></div>
+                    <div><h3>Вывод</h3><pre tabindex="0" th:text="${sample.output}">5</pre></div>
+                </div>
+            </div>
+        </section>
+        <section class="panel editor-panel" id="editor" aria-labelledby="solve-title">
+            <h2 id="solve-title">Решение</h2>
+            <p class="editor-hint" th:unless="${signedIn}">
+                <a th:href="@{/exercises/{id}/solve(id=${exercise.id})}">Войдите</a>, чтобы отправить решение на проверку.
+            </p>
+            <p class="editor-hint" th:unless="${hasTests}">Тесты для этой задачи пока готовятся.</p>
+            <form method="post" th:action="@{/exercises/{id}/submit(id=${exercise.id})}">
+                <label for="code">main.cpp <span>C++20</span></label>
+                <textarea id="code" name="code" rows="15" wrap="off" spellcheck="false" autocapitalize="off"
+                          th:maxlength="${maxCodeLength}" th:readonly="${!signedIn or !hasTests}" required th:text="${code}"></textarea>
+                <p class="feedback retry" role="alert" th:if="${codeError != null}" th:text="${codeError}">Введите решение.</p>
+                <button class="button" type="submit" th:if="${signedIn and hasTests}">Проверить решение</button>
+            </form>
+            <section id="result" th:if="${result != null}" role="status" class="feedback"
+                     th:classappend="${result.success} ? 'correct' : 'retry'">
+                <h3 th:text="${result.status.title}">Результат</h3>
+                <pre tabindex="0" th:text="${result.message}">Все тесты пройдены.</pre>
+            </section>
+        </section>
+    </div>
+    <section id="comments" class="panel discussion-panel">
+        <div class="discussion-heading"><div><h2>Обсуждение задачи</h2><p class="muted">Вопросы, идеи и обсуждение решений.</p></div><span class="discussion-count" th:if="${canReadComments}" th:text="|${#lists.size(comments)} комментариев|">0 комментариев</span></div>
+        <p class="discussion-locked" th:unless="${canReadComments}">🔒 Обсуждение откроется после первой сохранённой попытки решения — независимо от результата.</p>
+        <details class="discussion-details" th:if="${canReadComments}" th:attr="open=${commentError} ? 'open' : null">
+            <summary><span>Показать обсуждение</span><span class="discussion-chevron">⌄</span></summary>
+            <div class="discussion-content">
+                <p class="muted" th:if="${comments.isEmpty()}">Комментариев пока нет. Начните обсуждение!</p>
+                <div class="discussion-list" th:unless="${comments.isEmpty()}">
+                    <article class="discussion-item" th:each="c : ${comments}">
+                        <div class="discussion-meta"><strong th:text="${c.user.username}">Автор</strong><time th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></time></div>
+                        <p th:text="${c.content}">Комментарий</p>
+                    </article>
+                </div>
+                <form class="discussion-form" method="post" th:action="@{/exercises/{id}/comments(id=${exercise.id})}">
+                    <label for="commentText">Ваш комментарий</label>
+                    <textarea id="commentText" name="content" rows="4" maxlength="2000" placeholder="Задайте вопрос или поделитесь своим решением…" required></textarea>
+                    <p class="field-error" role="alert" th:if="${commentError}" th:text="${commentError}"></p>
+                    <button class="button" type="submit">Отправить комментарий</button>
+                </form>
+            </div>
+        </details>
+    </section>
+</main>
+</body>
+</html>

@@ -5,29 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админ-панель — CppMaster</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>.admin-tabs{display:flex;flex-wrap:wrap;gap:8px}.admin-tabs a{padding:9px 14px;border:1px solid #334155;border-radius:8px}.admin-tabs a.selected{background:#1d4ed8;color:white}.admin-edit-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.admin-edit-form label{display:grid;gap:5px}.admin-edit-form input,.admin-edit-form textarea,.admin-edit-form select{background:#020617;border:1px solid #475569;border-radius:6px;padding:8px;width:100%}td,th{padding:10px;text-align:left;border-bottom:1px solid #334155}</style>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased">
 
-<!-- Верхняя панель -->
-<nav class="border-b border-slate-800 bg-slate-900 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <a href="/" class="flex items-center gap-2">
-                <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded text-lg font-mono">C++</span>
-                <span class="font-bold text-xl">CppMaster</span>
-            </a>
-            <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-semibold px-2.5 py-0.5 rounded">
-                    Admin Panel
-                </span>
-        </div>
-        <div class="flex items-center gap-4">
-            <a href="/" class="text-sm text-slate-400 hover:text-white transition">&larr; Вернуться на сайт</a>
-        </div>
-    </div>
-</nav>
+<header th:replace="~{fragments/header :: header('admin')}"></header>
 
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
 
+    <h1 class="text-3xl font-bold">Админ-панель</h1>
+
+    <nav class="admin-tabs" aria-label="Разделы админ-панели">
+      <a th:each="t : ${ {'users','courses','topics','lessons','exercises','categories','submissions','comments'} }"
+         th:href="@{/admin(tab=${t})}" th:text="${t}" th:classappend="${tab == t} ? 'selected' : ''">Раздел</a>
+    </nav>
+    <div th:if="${noticeSuccess}" class="notice notice-success" role="status" th:text="${noticeSuccess}"></div>
+    <div th:if="${noticeError}" class="notice notice-error" role="alert" th:text="${noticeError}"></div>
     <!-- 1. Карточки статистики -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
@@ -49,7 +43,7 @@
     </div>
 
     <!-- 2. Блок: Поиск и Список пользователей -->
-    <section id="users-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+    <section th:if="${tab == 'users'}" id="users-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
                 <h2 class="text-lg font-bold">Пользователи системы</h2>
@@ -57,7 +51,7 @@
             </div>
 
             <!-- ФОРМА ПОИСКА -->
-            <form th:action="@{/admin}" method="get" class="flex gap-2 w-full md:w-auto">
+            <form th:action="@{/admin}" method="get" class="flex gap-2 w-full md:w-auto"><input type="hidden" name="tab" value="users">
                 <div class="relative w-full md:w-72">
                     <label>
                         <input type="text"
@@ -76,7 +70,7 @@
                 </button>
                 <!-- Кнопка сброса (видна, если был поиск) -->
                 <a th:if="${searchQuery != null and !searchQuery.isEmpty()}"
-                   th:href="@{/admin}"
+                   th:href="@{/admin(tab='users')}"
                    class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg text-sm font-medium transition flex items-center">
                     ✕ Сброс
                 </a>
@@ -84,8 +78,8 @@
         </div>
 
         <!-- Таблица пользователей -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto w-full" style="max-width:100%; overflow-x:auto;">
+            <table class="min-w-full text-left border-collapse text-sm">
                 <thead>
                 <tr class="border-b border-slate-800 text-slate-400">
                     <th class="pb-3 px-4">ID</th>
@@ -97,7 +91,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-800">
                 <!-- Если ничего не найдено -->
-                <tr th:if="${#lists.isEmpty(users)}">
+                <tr data-empty-state th:if="${#lists.isEmpty(users)}">
                     <td colspan="5" class="py-8 text-center text-slate-500">
                         Пользователи по запросу «<span class="text-slate-300" th:text="${searchQuery}"></span>» не найдены
                     </td>
@@ -126,14 +120,14 @@
         </div>
     </section>
 
-    <!-- 3. Последние выполненные задания -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+    <!-- 3. Отправленные решения -->
+    <section th:if="${tab == 'submissions'}" data-paginate="10" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center">
-            <h2 class="text-lg font-bold">Последние выполненные задания</h2>
-            <span class="text-xs text-slate-400">Последние 15 записей</span>
+            <h2 class="text-lg font-bold">Отправленные решения</h2>
+            <span class="text-xs text-slate-400">Все записи</span>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto w-full" style="max-width:100%; overflow-x:auto;">
+            <table class="min-w-full text-left border-collapse text-sm">
                 <thead>
                 <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/50">
                     <th class="py-3.5 px-6">Пользователь</th>
@@ -173,26 +167,90 @@
         </div>
     </section>
 
-    <!-- 4. Последние комментарии -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-        <h2 class="text-lg font-bold mb-4">Последние комментарии</h2>
+    <!-- 4. Комментарии пользователей -->
+    <section th:if="${tab == 'comments'}" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-4">Комментарии пользователей</h2>
         <div class="space-y-4">
             <div th:each="comment : ${comments}" class="bg-slate-950 border border-slate-800 rounded-xl p-4">
                 <div class="flex justify-between items-center mb-2">
                     <div class="flex items-center gap-2">
                         <span class="font-semibold text-blue-400 text-sm" th:text="${comment.user.username}">user</span>
-                        <span class="text-xs text-slate-500">&bull; к уроку:</span>
-                        <span class="text-xs text-slate-300 font-medium" th:text="${comment.lesson.title}">Урок</span>
+                        <span class="text-xs text-slate-500" th:text="${comment.lesson != null ? '· к лекции:' : '· к задаче:'}">Тип</span>
+                        <span class="text-xs text-slate-300 font-medium" th:text="${comment.lesson != null ? comment.lesson.title : (comment.exercise != null ? comment.exercise.title : 'Без привязки')}">Объект</span>
                     </div>
                     <span class="text-xs text-slate-500"
                           th:text="${#temporals.format(comment.createdAt, 'dd.MM HH:mm')}">12:00</span>
                 </div>
                 <p class="text-slate-300 text-sm leading-relaxed" th:text="${comment.content}">Текст комментария</p>
+                <form method="post" th:action="@{/admin/manage/comments/{id}/delete(id=${comment.id})}" onsubmit="return confirm('Удалить комментарий?')"><button type="submit" class="text-red-400">Удалить</button></form>
             </div>
         </div>
     </section>
 
+
+<section data-paginate="10" th:if="${tab == 'courses' or tab == 'topics' or tab == 'lessons' or tab == 'exercises' or tab == 'categories'}" class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+<h2 class="text-xl font-bold mb-4">Управление: <span th:text="${tab}"></span></h2>
+<p class="text-sm text-slate-400 mb-4">Чтобы изменить запись, заполните форму и укажите её ID. Пустой ID создаёт новую запись.</p>
+<form method="post" th:action="@{/admin/manage/{type}/save(type=${tab})}" class="admin-edit-form">
+<label>ID (для редактирования) <input name="id" type="number" min="1" placeholder="Новая запись"></label>
+<label th:if="${tab == 'categories'}">Название <input name="name" maxlength="80" th:required="${tab == 'categories'}"></label>
+<label th:unless="${tab == 'categories'}">Название <input name="title" maxlength="150" required></label>
+<label th:if="${tab != 'lessons'}">Описание <textarea name="description" maxlength="20000"></textarea></label>
+<label th:if="${tab == 'courses' or tab == 'topics'}">Уровень <input name="level" maxlength="30" required></label>
+<label th:if="${tab == 'topics'}">ID курса <select name="parentId" required><option value="">Выберите курс</option><option th:each="x : ${courses}" th:value="${x.id}" th:text="|${x.id}: ${x.title}|"></option></select></label>
+<label th:if="${tab == 'lessons'}">Тема <select name="parentId" required><option value="">Выберите тему</option><option th:each="x : ${topics}" th:value="${x.id}" th:text="|${x.id}: ${x.title}|"></option></select></label>
+<label th:if="${tab == 'exercises'}">Лекция (необязательно) <select name="parentId"><option value="">Без лекции</option><option th:each="x : ${lessons}" th:value="${x.id}" th:text="|${x.id}: ${x.title}|"></option></select></label>
+<label th:if="${tab == 'topics' or tab == 'lessons' or tab == 'exercises'}">Порядок <input name="orderIndex" type="number" value="1" min="1" max="10000"></label>
+<label th:if="${tab == 'exercises'}">Сложность <select name="difficulty"><option>EASY</option><option>MEDIUM</option><option>HARD</option></select></label>
+<label th:if="${tab == 'exercises'}">Шаблон C++ <textarea name="starterCode" maxlength="16000"></textarea></label>
+<button type="submit" class="bg-blue-600 rounded-lg px-4 py-2">Сохранить</button>
+</form>
+<div class="overflow-x-auto w-full mt-6" style="max-width:100%; overflow-x:auto;"><table class="min-w-full text-sm"><thead><tr><th>ID</th><th>Название</th><th>Действие</th></tr></thead><tbody>
+<tr th:each="x : ${tab == 'courses' ? courses : tab == 'topics' ? topics : tab == 'lessons' ? lessons : tab == 'exercises' ? exercises : categories}">
+<td th:text="${x.id}"></td><td th:text="${tab == 'categories' ? x.name : x.title}"></td>
+<td><form method="post" th:action="@{/admin/manage/{type}/{id}/delete(type=${tab},id=${x.id})}" onsubmit="return confirm('Удалить запись? Связанные данные также могут быть удалены.')"><button class="text-red-400" type="submit">Удалить</button></form></td></tr>
+</tbody></table></div></section>
 </main>
 
+
+<script th:inline="none">
+// Пагинация запускается после того, как Thymeleaf сформировал HTML.
+document.querySelectorAll('section[data-paginate]').forEach(function(section) {
+    var list = section.querySelector('tbody') || section.querySelector('.space-y-4');
+    if (!list) return;
+    var items = Array.from(list.children).filter(function(el) {
+        return (el.tagName === 'TR' && !el.hasAttribute('data-empty-state')) || el.tagName === 'DIV';
+    });
+    var size = Number(section.dataset.paginate) || 10;
+    var total = Math.ceil(items.length / size);
+    if (total <= 1) return;
+    var page = 1;
+    var nav = document.createElement('nav');
+    nav.className = 'admin-pagination flex flex-wrap gap-3 items-center justify-end mt-5 pt-4 border-t border-slate-700';
+    nav.setAttribute('aria-label', 'Страницы записей');
+    section.appendChild(nav);
+    function draw() {
+        items.forEach(function(el, index) {
+            el.style.display = (index >= (page - 1) * size && index < page * size) ? '' : 'none';
+        });
+        nav.replaceChildren();
+        var caption = document.createElement('span');
+        caption.textContent = 'Страница ' + page + ' из ' + total + ' · всего записей: ' + items.length;
+        nav.appendChild(caption);
+        function button(label, destination, disabled) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.disabled = disabled;
+            btn.className = 'px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 disabled:opacity-40 hover:bg-slate-700';
+            btn.addEventListener('click', function() { page = destination; draw(); });
+            nav.appendChild(btn);
+        }
+        button('← Назад', page - 1, page === 1);
+        button('Вперёд →', page + 1, page === total);
+    }
+    draw();
+});
+</script>
 </body>
 </html>

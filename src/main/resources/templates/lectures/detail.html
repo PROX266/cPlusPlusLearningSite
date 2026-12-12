@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${lesson.title} · CppMaster|">Лекция · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header th:replace="~{fragments/header :: header('lectures')}"></header>
+<div class="container detail">
+    <a class="back-link" th:href="@{/lectures} + '#topic-' + ${lesson.topic.id}">← К списку лекций</a>
+    <div class="detail-grid">
+        <main class="lecture" id="main">
+            <header class="lecture-header">
+                <p class="topic-name" th:text="${lesson.topic.title}">Тема</p>
+                <h1 th:text="${lesson.title}">Лекция</h1>
+            </header>
+
+            <div class="lesson-content">
+                <p class="empty" th:if="${lesson.contents.isEmpty()}">Материалы этой лекции готовятся.</p>
+                <div th:each="block : ${lesson.contents}" th:switch="${block.contentType}">
+                    <div class="code-block" th:case="'CODE'">
+                        <div class="code-label">C++</div>
+                        <pre tabindex="0" aria-label="Пример кода C++"><code th:text="${block.body}">int main() {}</code></pre>
+                    </div>
+                    <aside class="note" th:case="'NOTE'">
+                        <strong>На заметку</strong>
+                        <p th:text="${block.body}">Заметка</p>
+                    </aside>
+                    <p class="lesson-text" th:case="*" th:text="${block.body}">Теория</p>
+                </div>
+            </div>
+
+            <section class="panel self-check" id="self-check" th:if="${questionPrompt != null}" aria-labelledby="check-title">
+                <h2 id="check-title">Самопроверка</h2>
+                <form method="post" th:action="@{/lectures/{id}/check(id=${lesson.id})}">
+                    <label class="prompt" for="answer" th:text="${questionPrompt}">Вопрос</label>
+                    <div class="answer-row">
+                        <input id="answer" name="answer" type="text" th:maxlength="${maxAnswerLength}" th:value="${answer}"
+                               required autocomplete="off" spellcheck="false" aria-describedby="check-feedback">
+                        <button class="button" type="submit">Проверить</button>
+                    </div>
+                </form>
+                <div id="check-feedback" aria-live="polite">
+                    <p class="feedback" th:if="${feedback != null}" th:classappend="${correct} ? 'correct' : 'retry'">
+                        <strong th:if="${correct}">Верно!</strong>
+                        <span th:text="${feedback}">Результат проверки</span>
+                    </p>
+                </div>
+            </section>
+
+            <section class="practice" th:unless="${exercises.isEmpty()}">
+                <h2>Практика</h2>
+                <div class="panel exercise" th:each="exercise : ${exercises}">
+                    <h3 th:text="${exercise.title}">Задание</h3>
+                    <p th:text="${exercise.description}">Условие задания</p>
+                    <a class="practice-link" th:href="@{/exercises/{id}(id=${exercise.id})}">Решить задачу →</a>
+                    <details th:if="${exercise.starterCode != null and !exercise.starterCode.isBlank()}">
+                        <summary>Показать заготовку</summary>
+                        <pre tabindex="0" aria-label="Заготовка C++"><code th:text="${exercise.starterCode}">int main() {}</code></pre>
+                    </details>
+                </div>
+            </section>
+
+            <section class="panel discussion-panel" id="lecture-comments">
+                <div class="discussion-heading"><h2>Обсуждение лекции</h2>
+                    <span class="discussion-count" th:text="|${#lists.size(lectureComments)} комментариев|">0 комментариев</span></div>
+                <div th:if="${commentSuccess}" class="notice notice-success" role="status" th:text="${commentSuccess}"></div>
+                <div th:if="${commentError}" class="notice notice-error" role="alert" th:text="${commentError}"></div>
+                <div class="discussion-list">
+                    <p class="muted" th:if="${#lists.isEmpty(lectureComments)}">Пока нет комментариев. Начните обсуждение!</p>
+                    <article class="discussion-item" th:each="comment : ${lectureComments}">
+                        <div class="discussion-meta"><strong th:text="${comment.user.username}">Автор</strong>
+                            <time th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">Дата</time></div>
+                        <p th:text="${comment.content}">Текст</p>
+                    </article>
+                </div>
+                <form th:if="${signedIn}" method="post" class="discussion-form" th:action="@{/lectures/{id}/comments(id=${lesson.id})}">
+                    <label for="lecture-comment">Ваш комментарий</label>
+                    <textarea id="lecture-comment" name="content" rows="4" minlength="1" maxlength="2000" required placeholder="Задайте вопрос по лекции..."></textarea>
+                    <button class="button" type="submit">Опубликовать комментарий</button>
+                </form>
+                <p th:unless="${signedIn}" class="muted"><a th:href="@{/login}">Войдите</a>, чтобы оставить комментарий.</p>
+            </section>
+
+            <div class="progress" id="progress">
+                <p class="completed" th:if="${completed}">✓ Лекция пройдена</p>
+                <form th:if="${signedIn and !completed}" th:action="@{/lectures/{id}/complete(id=${lesson.id})}" method="post">
+                    <button class="button secondary" type="submit">Отметить как пройденную</button>
+                </form>
+                <p th:unless="${signedIn}"><a th:href="@{/login}">Войдите</a>, чтобы сохранять прогресс.</p>
+            </div>
+
+            <nav class="pager" aria-label="Переключение лекций">
+                <a th:if="${previous != null}" th:href="@{/lectures/{id}(id=${previous.id})}" rel="prev">
+                    <span>← Предыдущая лекция</span>
+                    <strong th:text="${previous.title}">Предыдущая</strong>
+                </a>
+                <a th:if="${next != null}" th:href="@{/lectures/{id}(id=${next.id})}" rel="next">
+                    <span>Следующая лекция →</span>
+                    <strong th:text="${next.title}">Следующая</strong>
+                </a>
+            </nav>
+        </main>
+
+        <nav class="panel syllabus" aria-label="Лекции по теме">
+            <h2>В этой теме</h2>
+            <ol>
+                <li th:each="item : ${syllabus}">
+                    <a th:href="@{/lectures/{id}(id=${item.id})}" th:aria-current="${item.id == lesson.id ? 'page' : null}">
+                        <span th:text="${item.title}">Лекция</span>
+                        <span th:if="${completedIds.contains(item.id)}" class="done-icon" aria-label="Пройдено">✓</span>
+                    </a>
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+</body>
+</html>

@@ -7,50 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CppMaster — Изучай C++ интерактивно</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white">
 
-<!-- Навигация -->
-<nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <span class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded text-lg font-mono">C++</span>
-            <span class="font-bold text-xl tracking-tight">CppMaster</span>
-        </div>
-
-        <div class="hidden md:flex gap-8 text-sm font-medium text-slate-300">
-            <a href="#courses" class="hover:text-white transition">Программа обучения</a>
-            <a href="/sandbox" class="hover:text-white transition">Песочница</a>
-        </div>
-
-        <!-- Блок авторизации -->
-        <div class="flex items-center gap-4">
-            <!-- Видно только гостям -->
-            <div sec:authorize="isAnonymous()">
-                <a th:href="@{/login}" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-700">
-                    Войти
-                </a>
-            </div>
-
-            <!-- Видно только авторизаванным пользователям -->
-            <div sec:authorize="isAuthenticated()" class="flex items-center gap-4">
-                <!-- Видно ТОЛЬКО АДМИНУ -->
-                <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin}"
-                   class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 px-3 py-1.5 rounded-lg text-sm font-medium transition">
-                    Админ-панель
-                </a>
-                    <span class="text-sm text-slate-300">
-                        Привет, <strong class="text-white" sec:authentication="name">User</strong>!
-                    </span>
-                <form th:action="@{/logout}" method="post" class="inline">
-                    <button type="submit" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg text-sm font-medium transition">
-                        Выйти
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
+<header th:replace="~{fragments/header :: header('')}"></header>
 
 <!-- Главный экран -->
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
@@ -63,10 +24,10 @@
                 Освойте <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">C++ с нуля</span> до уровня Pro
             </h1>
             <p class="text-slate-400 text-lg mb-8 leading-relaxed">
-                Интерактивная платформа со встроенным компилятором, практическими задачами по работе с памятью, STL и подготовкой к собеседованиям.
+                Изучайте C++ по лекциям, проверяйте себя и решайте задачи с автоматической проверкой кода.
             </p>
             <div class="flex flex-wrap gap-4">
-                <a href="#courses" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3.5 rounded-xl font-semibold transition shadow-lg shadow-blue-600/25">
+                <a th:href="@{/program}" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3.5 rounded-xl font-semibold transition shadow-lg shadow-blue-600/25">
                     Начать учиться
                 </a>
             </div>
@@ -106,29 +67,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
             <h2 class="text-3xl font-bold mb-4">Программа курса</h2>
-            <p class="text-slate-400">Все материалы разбиты на логические блоки. После каждой темы вы решаете задачи прямо в браузере.</p>
+            <p class="text-slate-400">Все материалы разбиты на логические блоки. В лекциях есть примеры кода, вопросы для самопроверки и задания.</p>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div th:each="module : ${modules}"
-                 class="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-blue-500/50 transition flex flex-col justify-between group">
-                <div>
-                    <div class="flex justify-between items-center mb-4">
-                            <span class="text-xs font-medium px-2.5 py-1 rounded bg-slate-800 text-cyan-400 border border-slate-700"
-                                  th:text="${module.level}">Уровень</span>
-                        <span class="text-xs text-slate-400"
-                              th:text="${module.lessonsCount} + ' уроков'">10 уроков</span>
-                    </div>
-                    <h3 class="text-xl font-bold mb-2 group-hover:text-blue-400 transition"
-                        th:text="${module.title}">Название модуля</h3>
-                    <p class="text-slate-400 text-sm leading-relaxed mb-6"
-                       th:text="${module.description}">Описание модуля</p>
-                </div>
-                <a href="/course/1" class="text-sm font-semibold text-blue-400 hover:text-blue-300 inline-flex items-center gap-1">
-                    Перейти к модулю <span>&rarr;</span>
-                </a>
-            </div>
-        </div>
+        <div th:replace="~{fragments/program-cards :: cards}"></div>
     </div>
 </section>
 

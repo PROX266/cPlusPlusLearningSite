@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="curriculum-grid" th:fragment="cards">
+    <a class="curriculum-card" th:each="topic : ${modules}" th:href="@{/program/{id}(id=${topic.id})}">
+        <div class="curriculum-meta">
+            <span class="level" th:text="${topic.level}">Уровень</span>
+            <span th:if="${topic.lessonsCount == 0}">Уроков пока нет</span>
+            <span th:if="${topic.lessonsCount > 0}" th:text="|Уроков: ${topic.lessonsCount}|">Уроков: 6</span>
+        </div>
+        <h3 th:text="${topic.title}">Тема</h3>
+        <p th:text="${topic.description}">Описание темы</p>
+        <span class="card-action">Открыть тему <span aria-hidden="true">→</span></span>
+    </a>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ошибка · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header('')}"></header>
+<main class="container catalog">
+    <h1 th:switch="${status}">
+        <span th:case="404">Страница не найдена</span>
+        <span th:case="403">Доступ запрещён</span>
+        <span th:case="*">Не удалось открыть страницу</span>
+    </h1>
+    <p class="error-return"><a th:href="@{/}">Вернуться на главную</a></p>
+</main>
+</body>
+</html>

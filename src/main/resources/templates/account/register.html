@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация · CppMaster</title>
+    <link rel="stylesheet" th:href="@{/css/lectures.css}">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="account-page">
+<main class="account-shell">
+    <a class="cpp-brand" th:href="@{/}" aria-label="CppMaster, главная">
+        <span class="cpp-brand-mark" aria-hidden="true">C++</span> CppMaster
+    </a>
+    <section class="panel account-panel" aria-labelledby="account-title">
+        <h1 id="account-title">Регистрация</h1>
+        <form class="account-form" method="post" th:action="@{/register}" th:object="${registration}">
+            <div class="feedback retry" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Ошибка регистрации</p>
+            </div>
+            <div class="form-field">
+                <label for="username">Имя пользователя</label>
+                <input th:field="*{username}" autocomplete="username" required pattern="[A-Za-z0-9_]{3,30}" maxlength="30"
+                       aria-describedby="username-hint username-error" th:aria-invalid="${#fields.hasErrors('username')}">
+                <small id="username-hint">3–30 латинских букв, цифр или знаков _</small>
+                <p id="username-error" class="field-error" th:errors="*{username}"></p>
+            </div>
+            <div class="form-field">
+                <label for="email">Электронная почта</label>
+                <input th:field="*{email}" type="email" autocomplete="email" required maxlength="100"
+                       aria-describedby="email-error" th:aria-invalid="${#fields.hasErrors('email')}">
+                <p id="email-error" class="field-error" th:errors="*{email}"></p>
+            </div>
+            <div class="form-field">
+                <label for="password">Пароль</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72"
+                       required aria-describedby="password-hint password-error" th:aria-invalid="${#fields.hasErrors('password')}">
+                <small id="password-hint">Не менее 8 символов</small>
+                <p id="password-error" class="field-error" th:errors="*{password}"></p>
+            </div>
+            <div class="form-field">
+                <label for="confirmation">Повторите пароль</label>
+                <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" maxlength="72"
+                       required aria-describedby="confirmation-error" th:aria-invalid="${#fields.hasErrors('confirmation')}">
+                <p id="confirmation-error" class="field-error" th:errors="*{confirmation}"></p>
+            </div>
+            <button type="submit" class="button">Зарегистрироваться</button>
+        </form>
+        <p class="account-switch">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+    </section>
+</main>
+</body>
+</html>

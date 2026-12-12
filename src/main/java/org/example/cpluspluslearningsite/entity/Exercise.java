@@ -38,6 +38,7 @@ public class Exercise {
     private Integer orderIndex = 1;
 
     @OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OrderBy("id ASC")
     @Builder.Default
     private List<TestCase> testCases = new ArrayList<>();
 

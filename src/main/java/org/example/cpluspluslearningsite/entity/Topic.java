@@ -31,6 +31,7 @@ public class Topic {
     private Integer orderIndex;
 
     @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OrderBy("orderIndex ASC, id ASC")
     @Builder.Default
     private List<Lesson> lessons = new ArrayList<>();
 
